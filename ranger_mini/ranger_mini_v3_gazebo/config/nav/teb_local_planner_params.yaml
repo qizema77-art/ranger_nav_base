@@ -21,11 +21,10 @@ TebLocalPlannerROS:
  acc_lim_x: 0.5
  acc_lim_theta: 0.5
 
- # ********************** 阿克曼运动学 (Ackermann) **************************
- min_turning_radius: 0.10        # 最小转弯半径，禁止原地旋转
+ min_turning_radius: 0.01        # 最小转弯半径，禁止原地旋转
  wheelbase: 0.50                # 轴距，可根据实际底盘调整
  cmd_angle_instead_rotvel: False # 因为底层控制器接收的是 Twist (v, w) 计算转角
- # **************************************************************
+
 
 
  footprint_model:
@@ -41,7 +40,7 @@ TebLocalPlannerROS:
  min_obstacle_dist: 0.2
  inflation_dist: 0.3
  include_dynamic_obstacles: True
- dynamic_obstacle_inflation_dist: 0.5
+ dynamic_obstacle_inflation_dist: 3.0
  include_costmap_obstacles: True
  costmap_obstacles_behind_robot_dist: 1.0
  obstacle_poses_affected: 30
@@ -50,8 +49,8 @@ TebLocalPlannerROS:
  costmap_converter_rate: 5
 
  # Optimization 
- no_inner_iterations: 4
- no_outer_iterations: 3
+ no_inner_iterations: 5
+ no_outer_iterations: 4
  optimization_activate: True
  optimization_verbose: False
  penalty_epsilon: 0.1
@@ -60,8 +59,8 @@ TebLocalPlannerROS:
  weight_max_vel_theta: 1
  weight_acc_lim_x: 1.5
  weight_acc_lim_theta: 1.5
- weight_kinematics_nh: 1000      # 极高权重：强迫像汽车一样满足非完整约束
- weight_kinematics_forward_drive: 1000 # 极高权重：强迫尽量向前开，禁止随意倒车
+ weight_kinematics_nh: 50      # 从 1000 降低：允许更灵活的转弯
+ weight_kinematics_forward_drive: 500 # 从 1000 降低：允许必要时倒车，避免卡住
  weight_kinematics_turning_radius: 1   # 注意如果这里太高可能会导致无解
  weight_optimaltime: 0.2
  weight_viapoint: 20.0

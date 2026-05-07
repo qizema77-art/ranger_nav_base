@@ -1,0 +1,80 @@
+<?xml version="1.0" ?>
+<robot name="ranger_mini"
+  xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    Mid360仿真近似模型（用于FAST-LIO2联调准备）
+    - 使用3D ray传感器 + PointCloud插件
+    - 话题默认输出到 /livox/lidar
+    - 安装姿态建议正装（rpy=0 0 0）
+  -->
+  <xacro:macro name="mid360" params="joint_x joint_y joint_z parent_link joint_roll joint_pitch joint_yaw">
+    <joint name="mid360_joint" type="fixed">
+      <origin xyz="${joint_x} ${joint_y} ${joint_z}" rpy="${joint_roll} ${joint_pitch} ${joint_yaw}" />
+      <parent link="${parent_link}"/>
+      <child link="mid360_link" />
+    </joint>
+
+    <link name="mid360_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <cylinder length="0.10" radius="0.055"/>
+        </geometry>
+        <material name="black">
+          <color rgba="0.12 0.12 0.12 1"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <cylinder length="0.10" radius="0.055"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.8" />
+        <origin xyz="0 0 0" />
+        <inertia ixx="0.004" ixy="0.0" ixz="0.0" iyy="0.004" iyz="0.0" izz="0.004" />
+      </inertial>
+    </link>
+
+    <gazebo reference="mid360_link">
+      <material>Gazebo/Black</material>
+      <sensor type="ray" name="mid360_3d_lidar">
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>10.0</update_rate>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>1800</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.1415926</min_angle>
+              <max_angle>3.1415926</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>40</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.122173</min_angle>
+              <max_angle>0.907571</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.2</min>
+            <max>70.0</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.01</stddev>
+          </noise>
+        </ray>
+        <plugin name="gazebo_mid360_points" filename="libgazebo_ros_block_laser.so">
+          <topicName>/livox/lidar</topicName>
+          <frameName>mid360_link</frameName>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+</robot>

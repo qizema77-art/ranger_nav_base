@@ -1,0 +1,33 @@
+<launch>
+    <!-- 一键启动：Ranger Mini V3 + Mid360(仿真) + D435i IMU + FAST-LIO2 -->
+    <arg name="rviz" default="true"/>
+    <arg name="fastlio_rviz" default="false"/>
+    <arg name="model_name" default="ranger_mini_v3_mid360"/>
+
+    <!-- 1) Gazebo环境与机器人模型（使用去内置机器人的走廊world） -->
+    <include file="$(find ranger_mini_v3_gazebo)/launch/ranger_mini_v3_test_environment.launch">
+        <arg name="model_name" value="$(arg model_name)"/>
+        <arg name="world_name" value="$(find ranger_mini_v3_gazebo)/worlds/single_corridor_no_robot.world"/>
+    </include>
+
+    <!-- Gazebo mid360默认发布PointCloud，FAST-LIO2在本配置下需要PointCloud2 -->
+    <node name="livox_pc_to_pc2" pkg="ranger_mini_v3_gazebo" type="pointcloud_to_pc2.py" output="screen">
+        <param name="input" value="/livox/lidar"/>
+        <param name="output" value="/livox/lidar_pc2"/>
+        <param name="frame_id" value="mid360_link"/>
+    </node>
+
+    <!-- 2) FAST-LIO2建图 -->
+    <include file="$(find fast_lio)/launch/mapping_mid360.launch">
+        <arg name="rviz" value="$(arg fastlio_rviz)"/>
+    </include>
+
+    <!-- FAST-LIO当前未稳定广播camera_init->body时，先补一条链路供RViz显示RobotModel -->
+    <node name="camera_init_to_body" pkg="tf2_ros" type="static_transform_publisher" args="0 0 0 0 0 0 camera_init body"/>
+
+    <!-- FAST-LIO body(IMU) 到 机器人 base_link 的静态外参，保证RobotModel可连到camera_init -->
+    <node name="body_to_base_link" pkg="tf2_ros" type="static_transform_publisher" args="-0.30 0 -0.11 0 0 0 body base_link"/>
+
+    <!-- 3) 加载FAST-LIO2专用RViz配置 -->
+    <node if="$(arg rviz)" name="rviz" pkg="rviz" type="rviz" output="screen" args="-d $(find ranger_mini_v3)/rviz/fastlio2_mid360.rviz"/>
+</launch>

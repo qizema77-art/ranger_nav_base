@@ -1,0 +1,115 @@
+<?xml version="1.0" ?>
+<robot name="ranger_mini"
+  xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    Intel RealSense D435i 近似模型（Gazebo）
+    - depth点云与RGB输出
+    - IMU与相机主体同位安装（用于FAST-LIO2时空外参配置）
+  -->
+  <xacro:macro name="d435i" params="joint_x joint_y joint_z parent_link">
+    <joint name="d435i_joint" type="fixed">
+      <origin xyz="${joint_x} ${joint_y} ${joint_z}" rpy="0 0 0" />
+      <parent link="${parent_link}"/>
+      <child link="d435i_link" />
+    </joint>
+
+    <link name="d435i_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 1.5708" />
+        <geometry>
+          <box size="0.09 0.025 0.025" />
+        </geometry>
+        <material name="black">
+          <color rgba="0.1 0.1 0.1 1"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 1.5708" />
+        <geometry>
+          <box size="0.09 0.025 0.025" />
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.12" />
+        <origin xyz="0 0 0" />
+        <inertia ixx="0.0002" ixy="0.0" ixz="0.0" iyy="0.0002" iyz="0.0" izz="0.0002" />
+      </inertial>
+    </link>
+
+    <joint name="d435i_depth_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+      <parent link="d435i_link"/>
+      <child link="d435i_depth_optical_frame"/>
+    </joint>
+    <link name="d435i_depth_optical_frame"/>
+
+    <joint name="d435i_imu_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="d435i_link"/>
+      <child link="d435i_imu_link" />
+    </joint>
+    <link name="d435i_imu_link">
+      <inertial>
+        <mass value="0.01" />
+        <origin xyz="0 0 0" />
+        <inertia ixx="1e-05" ixy="0.0" ixz="0.0" iyy="1e-05" iyz="0.0" izz="1e-05" />
+      </inertial>
+    </link>
+
+    <gazebo reference="d435i_link">
+      <material>Gazebo/Black</material>
+      <sensor type="depth" name="d435i_depth">
+        <always_on>true</always_on>
+        <update_rate>30.0</update_rate>
+        <camera>
+          <horizontal_fov>1.204277</horizontal_fov>
+          <image>
+            <format>R8G8B8</format>
+            <width>640</width>
+            <height>480</height>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>10.0</far>
+          </clip>
+        </camera>
+        <plugin name="gazebo_d435i_depth" filename="libgazebo_ros_openni_kinect.so">
+          <cameraName>camera</cameraName>
+          <alwaysOn>true</alwaysOn>
+          <updateRate>30</updateRate>
+          <imageTopicName>/camera/color/image_raw</imageTopicName>
+          <depthImageTopicName>/camera/depth/image_rect_raw</depthImageTopicName>
+          <pointCloudTopicName>/camera/depth/color/points</pointCloudTopicName>
+          <cameraInfoTopicName>/camera/color/camera_info</cameraInfoTopicName>
+          <depthImageCameraInfoTopicName>/camera/depth/camera_info</depthImageCameraInfoTopicName>
+          <frameName>d435i_depth_optical_frame</frameName>
+          <baseline>0.05</baseline>
+          <distortion_k1>0.0</distortion_k1>
+          <distortion_k2>0.0</distortion_k2>
+          <distortion_k3>0.0</distortion_k3>
+          <distortion_t1>0.0</distortion_t1>
+          <distortion_t2>0.0</distortion_t2>
+        </plugin>
+      </sensor>
+    </gazebo>
+
+    <!-- D435i内置IMU模拟（与深度相机同位） -->
+    <gazebo reference="d435i_imu_link">
+      <sensor name="d435i_imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200.0</update_rate>
+        <visualize>false</visualize>
+        <plugin name="d435i_imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+          <topicName>/camera/imu</topicName>
+          <bodyName>d435i_imu_link</bodyName>
+          <updateRateHZ>200.0</updateRateHZ>
+          <gaussianNoise>0.001</gaussianNoise>
+          <xyzOffset>0 0 0</xyzOffset>
+          <rpyOffset>0 0 0</rpyOffset>
+          <frameName>d435i_imu_link</frameName>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+</robot>

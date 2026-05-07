@@ -105,6 +105,15 @@ catkin_package(
 #  DEPENDS system_lib
 )
 
+catkin_install_python(PROGRAMS
+	scripts/custom_planner.py
+	scripts/nav_logger.py
+	scripts/cmd_vel_ackermann_guard.py
+	scripts/update_single_corridor_actor.py
+	scripts/pointcloud_to_pc2.py
+	DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
+
 ###########
 ## Build ##
 ###########
